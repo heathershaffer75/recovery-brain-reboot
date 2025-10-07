@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recovery Brain Reboot</title>
+  <style>
+    :root{
+      --bg:#f4f4f5; /* light gray background */
+      --card:#ffffff; /* white cards */
+      --muted:#4b5563; /* dark gray text */
+      --text:#111827; /* almost black */
+      --accent:#0284c7; /* blue accent */
+      --accent2:#9333ea; /* purple accent */
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;font-size:20px;line-height:1.6;}
+    .wrap{max-width:1200px;margin:0 auto;padding:40px}
+    h1{font-size:clamp(32px,3.5vw,46px);margin-bottom:0.2em;color:var(--accent)}
+    .subtitle{color:var(--muted);font-size:1.1em;margin-bottom:1em}
+
+    .toolbar{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:30px}
+    button{cursor:pointer;border:none;background:var(--accent);color:white;padding:14px 24px;border-radius:14px;font-size:1.1em;font-weight:600;transition:background .2s}
+    button:hover{background:#0369a1}
+    .random{background:var(--accent2)}
+    .random:hover{background:#7e22ce}
+
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr;}}
+
+    .card{background:var(--card);border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.1)}
+    .card .hd{padding:18px 22px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;}
+    .pill{font-size:0.9em;color:var(--muted);border:1px dashed #d1d5db;padding:6px 12px;border-radius:999px;}
+    .body{padding:24px}
+    .title{font-weight:800;font-size:1.5em;margin:0 0 10px;color:var(--accent2)}
+    .kicker{color:var(--muted);font-size:1em;margin-bottom:14px}
+    .fact{background:#e0f2fe;border-left:5px solid var(--accent);padding:14px;border-radius:8px;margin:10px 0;}
+    .reflect{background:#ede9fe;border-left:5px solid var(--accent2);padding:14px;border-radius:8px;margin:10px 0;}
+
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .ghost{background:transparent;color:var(--accent);font-weight:600;border:2px solid var(--accent);border-radius:10px;padding:10px 18px}
+
+    .plan{padding:24px}
+    .plan-list{display:flex;flex-direction:column;gap:16px}
+    .plan-item{background:#f9fafb;border:1px solid #e5e7eb;border-radius:14px;padding:18px;font-size:0.95em}
+
+    label{font-size:0.9em;color:var(--muted)}
+    input[type="text"], textarea{width:100%;padding:12px;border-radius:10px;background:white;border:1px solid #d1d5db;color:var(--text);font-size:1em}
+    textarea{min-height:70px;resize:vertical}
+
+    input[type="range"]{width:100%}
+    .muted{color:var(--muted);font-size:0.9em}
+
+    .empty{color:#6b7280;background:#f9fafb;padding:20px;border-radius:12px;border:1px dashed #d1d5db;text-align:center;font-size:1em}
+    .tiny{font-size:0.85em;color:#6b7280;margin-top:20px;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🧠 Recovery Brain Reboot</h1>
+    <div class="subtitle">Explore 10 evidence‑based micro‑habits for brain health and recovery. Draw a card, learn the science, reflect, and save to your plan.</div>
+    <div class="toolbar">
+      <button data-tier="regulation">▓ Regulation</button>
+      <button data-tier="recalibration">▒ Recalibration</button>
+      <button data-tier="integration">░ Integration</button>
+      <button class="random" data-tier="random">🎲 Random Reboot</button>
+    </div>
+
+    <main class="grid">
+      <section class="card" aria-live="polite">
+        <div class="hd"><div class="pill" id="tierPill">Select a tier to draw a card</div>
+          <button id="drawBtn" class="ghost">↻ Draw</button>
+        </div>
+        <div class="body" id="cardBody">
+          <h2 class="title">Welcome</h2>
+          <div class="kicker">Pick a tier above to explore habits that stabilize, rewire, and reconnect your brain.</div>
+          <div class="fact">Tip: Pair habits for synergy — e.g., mindful breathing during a short walk in morning light.</div>
+          <div class="reflect">When could you try one 2‑minute habit today?</div>
+          <div class="actions">
+            <button id="saveBtn" disabled>+ Save to My Plan</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="hd"><div class="pill">📝 My Brain Reboot Plan</div>
+          <button id="exportBtn" class="ghost">⬇︎ Export (.txt)</button>
+        </div>
+        <div class="plan">
+          <div id="planList" class="plan-list"></div>
+          <div id="emptyState" class="empty">No items yet. Draw a card and click “Save to My Plan”.</div>
+        </div>
+      </section>
+    </main>
+
+    <p class="tiny">High‑contrast, large‑text layout for classroom or TV display • Tiers: ▓ Regulation • ▒ Recalibration • ░ Integration</p>
+  </div>
+
+  <script>
+    const data = {
+      regulation: [
+        {habit:"Mindfulness Minute", fact:"Focusing on breath strengthens prefrontal control over the amygdala and reduces cravings.", prompt:"Where could you pause for 60 seconds of mindful breathing today?"},
+        {habit:"Brief Movement", fact:"Even 5 minutes of movement boosts dopamine and endorphins, improving mood and focus.", prompt:"What is the easiest 5‑minute movement you can do?"},
+        {habit:"Morning Sunlight", fact:"Light exposure boosts serotonin now and supports melatonin later, stabilizing sleep and mood.", prompt:"When can you step into morning light for 10–15 minutes?"},
+        {habit:"Hydration Reset", fact:"Mild dehydration impairs attention and increases irritability; water restores processing speed.", prompt:"What cue can remind you to drink a glass of water?"}
+      ],
+      recalibration: [
+        {habit:"Gratitude x3", fact:"Gratitude shifts attention networks from threat to safety and lowers depressive symptoms.", prompt:"What 3 specific things went right today?"},
+        {habit:"Box Breathing 4‑4‑4‑4", fact:"Slow controlled breathing increases vagal tone and reduces cortisol.", prompt:"When stress rises, where can you sit or stand to breathe for 2 minutes?"},
+        {habit:"Music Shift", fact:"Pleasurable music releases dopamine in reward circuits, restoring natural motivation.", prompt:"Which song reliably changes your state?"}
+      ],
+      integration: [
+        {habit:"Nature Micro‑Dose", fact:"Green spaces reduce cortisol and mental fatigue, improving clarity and calm.", prompt:"Where is the closest spot outdoors you could visit this week?"},
+        {habit:"Support Ping", fact:"Warm social contact releases oxytocin and buffers the stress response.", prompt:"Who can you text or greet today for a quick check‑in?"},
+        {habit:"Brain Challenge", fact:"Light cognitive challenges keep attention systems flexible and resilient.", prompt:"What 5‑minute puzzle or word game do you enjoy?"}
+      ]
+    };
+
+    let currentTier = null;
+    let currentCard = null;
+
+    const tierPill = document.getElementById('tierPill');
+    const cardBody = document.getElementById('cardBody');
+    const exportBtn = document.getElementById('exportBtn');
+    const planList = document.getElementById('planList');
+    const emptyState = document.getElementById('emptyState');
+    const drawBtn = document.getElementById('drawBtn');
+
+    function pickRandom(arr){ return arr[Math.floor(Math.random()*arr.length)] }
+
+    function drawCard(){
+      if(!currentTier){ return }
+      const pool = currentTier === 'random' ? [...data.regulation, ...data.recalibration, ...data.integration] : data[currentTier];
+      currentCard = pickRandom(pool);
+      renderCard();
+    }
+
+    function renderCard(){
+      if(!currentCard) return;
+      const tierLabel = currentTier === 'random' ? '🎲 Random' : tierTitle(currentTier);
+      tierPill.textContent = tierLabel + ' card drawn';
+      cardBody.innerHTML = `
+        <h2 class="title">${sanitize(currentCard.habit)}</h2>
+        <div class="kicker">Tier: ${sanitize(tierLabel)}</div>
+        <div class="fact">${sanitize(currentCard.fact)}</div>
+        <div class="reflect">${sanitize(currentCard.prompt)}</div>
+        <div class="actions">
+          <button id="saveBtnInner">+ Save to My Plan</button>
+        </div>
+      `;
+      document.getElementById('saveBtnInner').addEventListener('click', saveToPlan);
+    }
+
+    function tierTitle(key){
+      return key==='regulation'?'▓ Regulation': key==='recalibration'?'▒ Recalibration':'░ Integration';
+    }
+
+    function saveToPlan(){
+      if(!currentCard) return;
+      emptyState.style.display = 'none';
+      const item = document.createElement('div');
+      item.className = 'plan-item';
+      item.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">
+          <strong>${sanitize(currentCard.habit)}</strong>
+          <span class="pill">${sanitize(tierTitle(currentTier==='random'?detectTier(currentCard.habit):currentTier))}</span>
+        </div>
+        <div class="row" style="display:grid;gap:14px;grid-template-columns:1fr 1fr">
+          <div>
+            <label>Why this matters to me</label>
+            <textarea placeholder="e.g., Helps me sleep; reduces cravings at night"></textarea>
+          </div>
+          <div>
+            <label>When I’ll try it</label>
+            <input type="text" placeholder="e.g., After breakfast; 12:30 pm; before bed" />
+          </div>
+        </div>
+        <div class="row" style="display:grid;gap:14px;grid-template-columns:1fr 1fr;align-items:center">
+          <div class="slider-wrap" style="display:flex;gap:10px;align-items:center">
+            <label style="min-width:180px">Confidence (0–10)</label>
+            <input type="range" min="0" max="10" value="7" />
+            <span class="muted val">7</span>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center">
+            <button class="ghost del">🗑 Remove</button>
+          </div>
+        </div>
+      `;
+      const slider = item.querySelector('input[type="range"]');
+      const val = item.querySelector('.val');
+      slider.addEventListener('input', ()=> val.textContent = slider.value);
+      item.querySelector('.del').addEventListener('click', ()=>{
+        item.remove();
+        if(!planList.children.length) emptyState.style.display = '';
+      });
+      planList.appendChild(item);
+    }
+
+    function detectTier(habit){
+      const h = habit.toLowerCase();
+      if(h.includes('mindful')||h.includes('movement')||h.includes('sunlight')||h.includes('hydration')) return 'regulation';
+      if(h.includes('gratitude')||h.includes('breathing')||h.includes('music')) return 'recalibration';
+      return 'integration';
+    }
+
+    function exportPlan(){
+      if(!planList.children.length){ alert('No items to export yet.'); return; }
+      let out = 'Recovery Brain Reboot – My Plan\n\n';
+      [...planList.children].forEach((el,i)=>{
+        const title = el.querySelector('strong').textContent.trim();
+        const tier = el.querySelector('.pill').textContent.trim();
+        const why = el.querySelector('textarea').value.trim();
+        const when = el.querySelector('input').value.trim();
+        const conf = el.querySelector('input[type="range"]').value;
+        out += `${i+1}. ${title} (${tier})\n   Why: ${why||'-'}\n   When: ${when||'-'}\n   Confidence: ${conf}/10\n\n`;
+      });
+      const blob = new Blob([out], {type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Recovery_Brain_Reboot_Plan.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function sanitize(str){
+      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m]));
+    }
+
+    document.querySelectorAll('[data-tier]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        currentTier = btn.dataset.tier;
+        tierPill.textContent = (currentTier==='random'?'🎲 Random':'Choose: '+tierTitle(currentTier));
+        drawCard();
+      });
+    });
+    drawBtn.addEventListener('click', drawCard);
+    exportBtn.addEventListener('click', exportPlan);
+  </script>
+</body>
+</html>
